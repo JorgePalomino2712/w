@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti ♡</title>
+    <style>
+        /* --- ESTILOS GENERALES Y FONDO --- */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffe3e8;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Corazones flotantes de fondo */
+        .heart-bg {
+            position: absolute;
+            color: #ff9ebb;
+            font-size: 24px;
+            opacity: 0.6;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: translateY(-10vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* --- CONTENEDOR DEL SOBRE --- */
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            width: 380px;
+            height: 260px;
+            background-color: #ffb1c1;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Solapa superior del sobre */
+        .envelope-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 190px solid transparent;
+            border-right: 190px solid transparent;
+            border-top: 150px solid #ffa3b5;
+            transform-origin: top;
+            transition: transform 0.4s ease, z-index 0.2s;
+            z-index: 3;
+        }
+
+        /* Laterales y frente inferior del sobre */
+        .envelope-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 190px solid #ff9db2;
+            border-right: 190px solid #ff9db2;
+            border-bottom: 140px solid #ff9db2;
+            border-top: 120px solid transparent;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            z-index: 2;
+        }
+
+        /* --- LA CARTA MODIFICADA PARA EVITAR DESBORDES --- */
+        .letter {
+            position: absolute;
+            top: 35px;
+            /* Bajada un poco más para que NO se asome antes de abrir */
+            left: 25px;
+            width: 330px;
+            height: 200px;
+            /* Tamaño contenido ideal para estar oculta */
+            background-color: #ffffff;
+            border-radius: 6px;
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.6s ease, height 0.6s ease, z-index 0.4s;
+            z-index: 1;
+
+            /* Distribución y scroll interno */
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            /* Permite scroll si el texto es muy largo */
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar estético y sutil para la carta */
+        .letter::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .letter::-webkit-scrollbar-thumb {
+            background: #ffb1c1;
+            border-radius: 4px;
+        }
+
+        .letter h2 {
+            font-family: 'Georgia', serif;
+            color: #d15b74;
+            margin: 0 0 14px 0;
+            font-size: 1.3rem;
+            font-style: italic;
+        }
+
+        .letter p {
+            color: #555;
+            font-size: 0.92rem;
+            /* Un pelín más pequeña para mejorar lectura */
+            line-height: 1.6;
+            margin: 0 0 14px 0;
+        }
+
+        .letter .signature {
+            text-align: right;
+            font-family: 'Georgia', serif;
+            color: #d15b74;
+            font-style: italic;
+            margin-top: auto;
+            /* Empuja la firma siempre al fondo del contenido */
+            padding-top: 10px;
+        }
+
+        /* --- CORAZÓN DE CIERRE --- */
+        .heart-seal {
+            position: absolute;
+            bottom: 110px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-45deg);
+            width: 32px;
+            height: 32px;
+            background-color: #e64c65;
+            z-index: 4;
+            transition: opacity 0.3s;
+            box-shadow: -2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .heart-seal::before,
+        .heart-seal::after {
+            content: "";
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            background-color: #e64c65;
+            border-radius: 50%;
+        }
+
+        .heart-seal::before {
+            top: -16px;
+            left: 0;
+        }
+
+        .heart-seal::after {
+            left: 16px;
+            top: 0;
+        }
+
+        /* --- BOTÓN DE ACCIÓN --- */
+        .btn-abrir {
+            position: absolute;
+            bottom: -65px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #d15b74;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-abrir:hover {
+            background-color: #b8465d;
+        }
+
+        /* --- ANIMACIÓN AL ABRIR (CORREGIDA) --- */
+        .envelope-wrapper.open::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .envelope-wrapper.open .letter {
+            transform: translateY(-190px);
+            /* Sube lo suficiente para no tapar el texto */
+            height: 340px;
+            /* Altura ampliada para que entre todo el texto de forma holgada */
+            z-index: 5;
+        }
+
+        .envelope-wrapper.open .heart-seal {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <!-- Título superior -->
+    <h1
+        style="position: absolute; top: 30px; color: #d15b74; font-family: 'Georgia', serif; font-weight: normal; font-style: italic;">
+        Para ti ♡
+    </h1>
+
+    <!-- Contenedor del Sobre -->
+    <div class="envelope-wrapper" id="envelope">
+        <div class="heart-seal"></div>
+
+        <!-- Contenido de la carta -->
+        <div class="letter">
+            <h2>Querida "....."</h2>
+            <p>Eres el pensamiento más dulce que acompaña mis mañanas y el último que se queda en mi mente antes de
+                dormir. Llegaste sin buscarte y llenaste cada rincón de mi vida con luz y calor, haciendo que todo se
+                sienta más pleno y hermoso.</p>
+            <p>Contigo descubrí que la felicidad no es algo lejano, sino algo que se vive en cada mirada compartida y en
+                cada instante que pasamos juntos. Tu sonrisa es la melodía que alegra mis días y tu presencia, el
+                refugio donde siempre me siento en paz.</p>
+            <p>Amarte es lo más natural y verdadero que mi corazón ha aprendido a sentir; si pudiera volver a empezar,
+                elegiría encontrarte una y otra vez, porque contigo la vida tiene un sentido especial y único que valoro
+                más que nada.</p>
+            <p>Gracias por estar siempre.</p>
+
+            <div class="signature">
+                Con todo mi cariño,<br>Walter
+            </div>
+        </div>
+
+        <!-- Botón -->
+        <button class="btn-abrir" id="btnAction">Abrir carta ♥</button>
+    </div>
+
+    <script>
+
+
+        const envelope = document.getElementById('envelope');
+        const btnAction = document.getElementById('btnAction');
+
+        function toggleEnvelope() {
+            envelope.classList.toggle('open');
+            if (envelope.classList.contains('open')) {
+                btnAction.textContent = "Cerrar carta";
+            } else {
+                btnAction.textContent = "Abrir carta ♥";
+            }
+        }
+
+        envelope.addEventListener('click', function (e) {
+            if (e.target.tagName !== 'BUTTON') {
+                toggleEnvelope();
+            }
+        });
+
+        btnAction.addEventListener('click', toggleEnvelope);
+
+        // Generador de corazones flotantes
+        function createBackgroundHearts() {
+            const heartStyles = ['❤️', '💖', '💝', '💕'];
+            for (let i = 0; i < 15; i++) {
+                let heart = document.createElement('div');
+                heart.classList.add('heart-bg');
+                heart.innerText = heartStyles[Math.floor(Math.random() * heartStyles.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+                document.body.appendChild(heart);
+            }
+        }
+
+
+
+        const miAudio = new Audio('./audio.mp3'); // Cambia por tu archivo
+        miAudio.loop = true;
+
+        function toggleEnvelope() {
+            envelope.classList.toggle('open');
+
+            // Intentar reproducir cuando se abra la carta
+            if (envelope.classList.contains('open')) {
+                btnAction.textContent = "Cerrar carta";
+                miAudio.play().catch(error => console.log("El navegador bloqueó el audio temporalmente hasta otro clic."));
+            } else {
+                btnAction.textContent = "Abrir carta ♥";
+                miAudio.pause(); // Opcional: pausa la música si cierran el sobre
+            }
+        }
+        createBackgroundHearts();
+    </script>
+</body>
+
+</html>
